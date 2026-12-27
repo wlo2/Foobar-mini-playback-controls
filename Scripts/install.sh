@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# install.sh - Install foo_jl_mini_playback_controls to foobar2000
+# install.sh - Install foo_mini_playback_controls to foobar2000
 #
 # Usage:
 #   ./Scripts/install.sh [OPTIONS]
@@ -12,7 +12,7 @@
 set -e
 
 # Component configuration
-PROJECT_NAME="foo_jl_mini_playback_controls"
+PROJECT_NAME="foo_mini_playback_controls"
 
 # Load common functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -3,7 +3,7 @@
 
 //
 //  MiniPlaybackControlsController.h
-//  foo_jl_mini_playback_controls
+//  foo_mini_playback_controls
 //
 
 #import <Cocoa/Cocoa.h>

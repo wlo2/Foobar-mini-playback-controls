@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Generate Xcode project for foo_jl_mini_playback_controls
+# Generate Xcode project for foo_mini_playback_controls
 #
 # Derived from fb2k-components-mac-suite, MIT License, (c) 2025 Jenda Legenda.
 # See THIRD-PARTY-NOTICES.md.
@@ -13,8 +13,8 @@ def generate_uuid
 end
 
 # Project configuration
-PROJECT_NAME = "foo_jl_mini_playback_controls"
-BUNDLE_ID = "com.foobar2000.foo-jl-mini-playback-controls"
+PROJECT_NAME = "foo_mini_playback_controls"
+BUNDLE_ID = "com.foobar2000.foo-mini-playback-controls"
 
 # foobar2000 SDK: FB2K_SDK_PATH, or SDK-2025-03-07 in the repository root
 SDK_PATH = File.expand_path(ENV.fetch("FB2K_SDK_PATH", "SDK-2025-03-07"))

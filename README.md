@@ -25,7 +25,7 @@ seekbar somewhere else, and is intended to be used with an external seekbar comp
 
 ### 1. Install the component
 
-1. Download `foo_jl_mini_playback_controls.fb2k-component` from the
+1. Download `foo_mini_playback_controls.fb2k-component` from the
    [latest release](https://github.com/wlo2/Foobar-mini-playback-controls/releases/latest).
 2. In foobar2000, open **Preferences → Components**, click **+** and choose the file.
 3. Restart foobar2000. **Mini Playback Controls** should now be in the list of components.
@@ -34,10 +34,10 @@ seekbar somewhere else, and is intended to be used with an external seekbar comp
 <summary>Manual installation</summary>
 
 A `.fb2k-component` file is a zip archive. Unpack it, and copy
-`foo_jl_mini_playback_controls.component` from its `mac` folder to:
+`foo_mini_playback_controls.component` from its `mac` folder to:
 
 ```
-~/Library/foobar2000-v2/user-components/foo_jl_mini_playback_controls/
+~/Library/foobar2000-v2/user-components/foo_mini_playback_controls/
 ```
 
 Create the folder if it doesn't exist, then restart foobar2000.
@@ -48,7 +48,7 @@ The component is not notarized by Apple. If macOS refuses to load it, clear the 
 and restart foobar2000:
 
 ```bash
-xattr -dr com.apple.quarantine ~/Library/foobar2000-v2/user-components/foo_jl_mini_playback_controls
+xattr -dr com.apple.quarantine ~/Library/foobar2000-v2/user-components/foo_mini_playback_controls
 ```
 
 ### 2. Add it to the layout
@@ -129,7 +129,7 @@ Then:
 
 ```bash
 ./Scripts/build.sh --install   # build and copy to foobar2000's user-components folder
-./Scripts/package.sh           # create dist/foo_jl_mini_playback_controls.fb2k-component
+./Scripts/package.sh           # create dist/foo_mini_playback_controls.fb2k-component
 ```
 
 Restart foobar2000 after installing.

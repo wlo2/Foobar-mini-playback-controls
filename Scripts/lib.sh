@@ -10,7 +10,7 @@
 #   source "$SCRIPT_DIR/lib.sh"
 #
 # Required variables (set before sourcing):
-#   PROJECT_NAME - Component name (e.g., "foo_jl_mini_playback_controls")
+#   PROJECT_NAME - Component name (e.g., "foo_mini_playback_controls")
 #
 # Optional variables:
 #   BUILD_CONFIG - Debug or Release (default: Release)

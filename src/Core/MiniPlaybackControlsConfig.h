@@ -3,7 +3,7 @@
 
 //
 //  MiniPlaybackControlsConfig.h
-//  foo_jl_mini_playback_controls
+//  foo_mini_playback_controls
 //
 //  Configuration storage using fb2k::configStore.
 //
@@ -26,7 +26,7 @@
 namespace mini_playback_controls_config {
 
 // Configuration key prefix
-static const char* const kPrefix = "foo_jl_mini_playback_controls.";
+static const char* const kPrefix = "foo_mini_playback_controls.";
 
 // Configuration keys
 static const char* const kFormatTitle  = "format_title";

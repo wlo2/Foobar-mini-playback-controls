@@ -3,7 +3,7 @@
 
 //
 //  PlaybackCallbacks.mm
-//  foo_jl_mini_playback_controls
+//  foo_mini_playback_controls
 //
 //  Live updates for every panel. Deliberately does NOT subscribe to
 //  flag_on_playback_time: the mini panel has no seekbar and no elapsed/remaining

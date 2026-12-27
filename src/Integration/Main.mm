@@ -3,7 +3,7 @@
 
 //
 //  Main.mm
-//  foo_jl_mini_playback_controls
+//  foo_mini_playback_controls
 //
 //  Component registration and entry point
 //
@@ -31,7 +31,7 @@ DECLARE_COMPONENT_VERSION(
 );
 
 // Validate bundle filename
-VALIDATE_COMPONENT_FILENAME("foo_jl_mini_playback_controls.component");
+VALIDATE_COMPONENT_FILENAME("foo_mini_playback_controls.component");
 
 namespace {
 
@@ -62,8 +62,7 @@ public:
         return strcmp(name, "mini-playback-controls") == 0 ||
                strcmp(name, "mini_playback_controls") == 0 ||
                strcmp(name, "Mini Playback Controls") == 0 ||
-               strcmp(name, "foo_jl_mini_playback_controls") == 0 ||
-               strcmp(name, "jl_mini_playback_controls") == 0;
+               strcmp(name, "foo_mini_playback_controls") == 0;
     }
 
     fb2k::stringRef get_name() override {

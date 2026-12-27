@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# build.sh - Build foo_jl_mini_playback_controls component
+# build.sh - Build foo_mini_playback_controls component
 #
 # Usage:
 #   ./Scripts/build.sh [OPTIONS]
@@ -16,7 +16,7 @@
 set -e
 
 # Component configuration
-PROJECT_NAME="foo_jl_mini_playback_controls"
+PROJECT_NAME="foo_mini_playback_controls"
 
 # Load common functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -1,13 +1,13 @@
 #!/bin/bash
 #
-# package.sh - Pack the built component into dist/foo_jl_mini_playback_controls.fb2k-component
+# package.sh - Pack the built component into dist/foo_mini_playback_controls.fb2k-component
 #
 # Usage:
 #   ./Scripts/build.sh && ./Scripts/package.sh
 
 set -e
 
-PROJECT_NAME="foo_jl_mini_playback_controls"
+PROJECT_NAME="foo_mini_playback_controls"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib.sh"
