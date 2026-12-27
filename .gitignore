@@ -1,0 +1,13 @@
+# Build output
+build/
+dist/
+*.xcodeproj/
+
+# foobar2000 SDK (download separately)
+SDK-*
+
+# macOS / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/
