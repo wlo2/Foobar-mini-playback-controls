@@ -2,12 +2,10 @@
 
 A compact version of foobar2000's `playback-controls` bar, without the album art, the
 seekbar and the time labels. It's meant for layouts that already show the cover and a
-seekbar somewhere else.
+seekbar somewhere else, and is intended to be used with an external seekbar component such as
+[Waveform Seekbar](https://github.com/JendaT/fb2k-components-mac-suite#waveform-seekbar).
 
-```
-Artist                                           FLAC              ────●──
-Title              |◀   ▶   ▶|        829kbps 44100Hz stereo       volume
-```
+![foobar2000 with a waveform seekbar on top, the album cover on the left, and the playlist with the mini playback controls below it on the right](docs/images/layout.jpg)
 
 - Artist and title, previous / play-pause / next, format info and volume
 - Same fonts, spacing and button images as the default bar
@@ -15,6 +13,8 @@ Title              |◀   ▶   ▶|        829kbps 44100Hz stereo       volume
 - Format info in two lines: the codec on top; bitrate, sample rate and channels below
 - Fixed height of 48 pt, so the playlist gets the rest of the space
 - In narrow panels the text shortens first; the buttons always stay
+
+![The mini playback controls bar: artist and title, transport buttons, format info and volume](docs/images/controls-bar.jpg)
 
 ## Requirements
 
@@ -84,9 +84,9 @@ splitter style=thin
 
 The indentation matters: each extra space puts an element inside the splitter above it.
 
-`waveform-seekbar` is a separate component, Waveform Seekbar from
-[fb2k-components-mac-suite](https://github.com/JendaT/fb2k-components-mac-suite). Without it,
-leave that line out.
+`waveform-seekbar` is a separate component,
+[Waveform Seekbar](https://github.com/JendaT/fb2k-components-mac-suite#waveform-seekbar).
+Without it, leave that line out.
 
 To remove the mini bar, change the line back to `playback-controls`.
 
