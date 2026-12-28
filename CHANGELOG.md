@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2 - 2026-12-28
+
+- The height is now adjustable: drag the divider next to the bar (36 to 96 pt, remembered), or
+  set an exact height in the layout with `mini-playback-controls height=60`. The default is
+  still 48 pt.
+- Taller bars get larger buttons, and larger text where the panel is wide enough
+
 ## 0.9.1 - 2026-12-27
 
 - Renamed the component file from `foo_jl_mini_playback_controls` to

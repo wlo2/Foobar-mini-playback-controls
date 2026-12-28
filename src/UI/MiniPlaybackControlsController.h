@@ -13,7 +13,9 @@ NS_ASSUME_NONNULL_BEGIN
 @interface MiniPlaybackControlsController : NSViewController
 
 /// @param params layout arguments for this element instance. Recognised keys:
-///        `format-title`, `format-artist`, `format-info` (same names as stock).
+///        `format-title`, `format-artist`, `format-info` (same names as stock), and
+///        `height`, which fixes the bar's height in points. Without `height` the bar is
+///        resizable by dragging the divider next to it.
 - (instancetype)initWithParameters:(nullable NSDictionary<NSString *, NSString *> *)params;
 
 #pragma mark - Broadcast to every live panel

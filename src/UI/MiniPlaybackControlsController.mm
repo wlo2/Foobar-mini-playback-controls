@@ -16,6 +16,9 @@
 // of them. Entries zero themselves out on dealloc. Main thread only.
 static NSHashTable<MiniPlaybackControlsController *> *s_liveControllers = nil;
 
+// NSSplitView holds its items at 250 (NSLayoutPriorityDefaultLow) and drags at 490.
+static const NSLayoutPriority kResizableHeightPriority = 300;
+
 @interface MiniPlaybackControlsController () <MiniPlaybackControlsViewDelegate>
 @property (nonatomic, strong) MiniPlaybackControlsView *controlsView;
 @end
@@ -25,6 +28,10 @@ static NSHashTable<MiniPlaybackControlsController *> *s_liveControllers = nil;
     titleformat_object::ptr _titleScript;
     titleformat_object::ptr _artistScript;
     titleformat_object::ptr _infoScript;
+
+    CGFloat _barHeight;
+    BOOL _heightFixed;                      // set by the `height` layout argument
+    NSLayoutConstraint *_heightConstraint;
 }
 
 + (NSHashTable<MiniPlaybackControlsController *> *)liveControllers {
@@ -38,6 +45,7 @@ static NSHashTable<MiniPlaybackControlsController *> *s_liveControllers = nil;
     self = [super initWithNibName:nil bundle:nil];
     if (self) {
         [self compileScriptsWithParameters:params];
+        [self resolveHeightFromParameters:params];
         [[MiniPlaybackControlsController liveControllers] addObject:self];
     }
     return self;
@@ -80,19 +88,89 @@ static NSHashTable<MiniPlaybackControlsController *> *s_liveControllers = nil;
     }
 }
 
+#pragma mark - Height
+
+static CGFloat clampBarHeight(double height) {
+    // The negated comparison also catches NaN.
+    if (!(height >= kMiniPlaybackControlsMinBarHeight)) return kMiniPlaybackControlsMinBarHeight;
+    return MIN(height, kMiniPlaybackControlsMaxBarHeight);
+}
+
+/// Layout argument (fixed), then the last dragged height, then the stock height.
+- (void)resolveHeightFromParameters:(nullable NSDictionary<NSString *, NSString *> *)params {
+    NSString *value = params[@"height"];
+    const double requested = [value isKindOfClass:[NSString class]] ? value.doubleValue : 0.0;
+    _heightFixed = (requested > 0.0);
+    _barHeight = clampBarHeight(_heightFixed
+        ? requested
+        : mini_playback_controls_config::getBarHeight(kMiniPlaybackControlsBarHeight));
+}
+
+- (void)setUpHeightConstraints {
+    NSLayoutDimension *height = self.controlsView.heightAnchor;
+    _heightConstraint = [height constraintEqualToConstant:_barHeight];
+
+    if (_heightFixed) {
+        // Just below required, so an unusual layout wins instead of logging a conflict.
+        _heightConstraint.priority = NSLayoutPriorityRequired - 1;
+        _heightConstraint.active = YES;
+        return;
+    }
+
+    // Stronger than the splitter's hold on its items, so resizing the window leaves the
+    // bar alone, but weaker than a divider being dragged.
+    _heightConstraint.priority = kResizableHeightPriority;
+
+    NSLayoutConstraint *minimum = [height constraintGreaterThanOrEqualToConstant:kMiniPlaybackControlsMinBarHeight];
+    NSLayoutConstraint *maximum = [height constraintLessThanOrEqualToConstant:kMiniPlaybackControlsMaxBarHeight];
+    minimum.priority = NSLayoutPriorityRequired - 1;
+    maximum.priority = NSLayoutPriorityRequired - 1;
+    [NSLayoutConstraint activateConstraints:@[_heightConstraint, minimum, maximum]];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(splitViewDidResizeSubviews:)
+                                                 name:NSSplitViewDidResizeSubviewsNotification
+                                               object:nil];
+}
+
+/// The splitter whose dividers change this bar's height.
+- (nullable NSSplitView *)enclosingRowSplitView {
+    for (NSView *v = self.controlsView.superview; v != nil; v = v.superview) {
+        if ([v isKindOfClass:[NSSplitView class]] && !((NSSplitView *)v).vertical) {
+            return (NSSplitView *)v;
+        }
+    }
+    return nil;
+}
+
+- (void)splitViewDidResizeSubviews:(NSNotification *)notification {
+    // The divider index is only there when a divider moved, not when the window resized.
+    if (notification.userInfo[@"NSSplitViewDividerIndex"] == nil) return;
+    if (notification.object != [self enclosingRowSplitView]) return;
+
+    const CGFloat height = clampBarHeight(NSHeight(self.controlsView.frame));
+    if (height == _barHeight) return;
+    _barHeight = height;
+    _heightConstraint.constant = height;
+
+    // Restarted by every step of a drag, so the height is saved once it settles.
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveHeight) object:nil];
+    [self performSelector:@selector(saveHeight) withObject:nil afterDelay:0.3
+                  inModes:@[NSRunLoopCommonModes]];
+}
+
+- (void)saveHeight {
+    mini_playback_controls_config::setBarHeight(_barHeight);
+}
+
 #pragma mark - View lifecycle
 
 - (void)loadView {
-    self.controlsView = [[MiniPlaybackControlsView alloc] initWithFrame:NSMakeRect(0, 0, 480, kMiniPlaybackControlsBarHeight)];
+    self.controlsView = [[MiniPlaybackControlsView alloc] initWithFrame:NSMakeRect(0, 0, 480, _barHeight)];
     self.controlsView.delegate = self;
 
-    // Fixed-height bar, like stock: the splitter gives the rest to its neighbours.
-    // Just below required, so an unusual layout wins instead of logging a conflict.
-    // Width stays unconstrained and never blocks a column resize.
-    NSLayoutConstraint *height =
-        [self.controlsView.heightAnchor constraintEqualToConstant:kMiniPlaybackControlsBarHeight];
-    height.priority = NSLayoutPriorityRequired - 1;
-    height.active = YES;
+    // Only the height is constrained; width never blocks a column resize.
+    [self setUpHeightConstraints];
 
     self.view = self.controlsView;
 }

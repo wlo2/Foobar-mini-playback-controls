@@ -32,6 +32,7 @@ static const char* const kPrefix = "foo_mini_playback_controls.";
 static const char* const kFormatTitle  = "format_title";
 static const char* const kFormatArtist = "format_artist";
 static const char* const kFormatInfo   = "format_info";
+static const char* const kBarHeight    = "bar_height";   // last height set by dragging, in points
 
 // Defaults - same fields as the stock `playback-controls` element.
 static const char* const kDefaultFormatTitle  = "%title%";
@@ -79,6 +80,26 @@ inline std::string getFormatArtist() {
 
 inline std::string getFormatInfo() {
     return getConfigString(kFormatInfo, kDefaultFormatInfo);
+}
+
+inline double getBarHeight(double defaultVal) {
+    try {
+        auto store = fb2k::configStore::get();
+        if (!store.is_valid()) return defaultVal;
+        return store->getConfigFloat(getFullKey(kBarHeight).c_str(), defaultVal);
+    } catch (...) {
+        return defaultVal;
+    }
+}
+
+inline void setBarHeight(double value) {
+    try {
+        auto store = fb2k::configStore::get();
+        if (!store.is_valid()) return;
+        store->setConfigFloat(getFullKey(kBarHeight).c_str(), value);
+    } catch (...) {
+        console::error("[MiniPlaybackControls] Failed to save bar height");
+    }
 }
 
 } // namespace mini_playback_controls_config

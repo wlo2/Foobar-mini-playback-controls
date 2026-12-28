@@ -14,16 +14,19 @@
 //
 // Taken from the constraints in stock's FB2KPlaybackControlsBar.nib
 // (foobar2000 2.26.5), so the row lines up with the element it replaces.
+// These are the sizes at the default bar height; -layout enlarges some of them in taller bars.
 //
 
-const CGFloat kMiniPlaybackControlsBarHeight = 48.0;  // 8 + 32 + 8
+const CGFloat kMiniPlaybackControlsBarHeight    = 48.0;  // 8 + 32 + 8
+const CGFloat kMiniPlaybackControlsMinBarHeight = 36.0;  // 2 + 32 + 2
+const CGFloat kMiniPlaybackControlsMaxBarHeight = 96.0;  // double size
 
 namespace {
 
 constexpr CGFloat kPadding        = 8.0;    // panel inset and gap between groups
-constexpr CGFloat kRowHeight      = 32.0;   // buttons, text stack and volume block
 constexpr CGFloat kButtonSize     = 32.0;
 constexpr CGFloat kLineHeight     = 16.0;   // one line of 13pt system text
+constexpr CGFloat kSliderHeight   = 21.0;
 constexpr CGFloat kVolumeWidth    = 100.0;
 constexpr CGFloat kVolumeCaption  = 11.0;   // height of the 9pt "volume" caption
 constexpr CGFloat kFontSize       = 13.0;
@@ -35,6 +38,9 @@ constexpr CGFloat kTransportWidth = kButtonSize * 3 + kPadding * 2;
 constexpr CGFloat kMinTextWidth   = 24.0;
 constexpr CGFloat kMinInfo        = 48.0;
 
+// Room the format info keeps as the buttons grow: fits "4608kbps 192000Hz stereo".
+constexpr CGFloat kFullInfoWidth  = 172.0;
+
 // The play triangle's visual weight sits left of its center, so evenly spaced buttons
 // look uneven. Shifting it right balances the gaps; the pause glyph is symmetric.
 constexpr CGFloat kPlayGlyphNudge = 2.0;
@@ -43,8 +49,8 @@ constexpr CGFloat kPlayGlyphNudge = 2.0;
 constexpr CGFloat kLabelInset     = 2.0;
 
 /// Frame for a one-line label whose *text* spans `x` .. `x + width`.
-NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width) {
-    return NSMakeRect(x - kLabelInset, y, width + kLabelInset * 2.0, kLineHeight);
+NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width, CGFloat height) {
+    return NSMakeRect(x - kLabelInset, y, width + kLabelInset * 2.0, height);
 }
 
 } // namespace
@@ -65,6 +71,7 @@ NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width) {
 @property (nonatomic, strong) NSSlider *volumeSlider;
 @property (nonatomic) BOOL idle;
 @property (nonatomic) BOOL showsPauseGlyph;
+@property (nonatomic) CGFloat fontScale;     // scale the label fonts are currently set for
 
 @end
 
@@ -107,6 +114,7 @@ NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width) {
                                      alignment:NSTextAlignmentCenter];
     self.volumeLabel.stringValue = @"volume";
     self.idle = YES;
+    self.fontScale = 1.0;
 
     self.previousButton  = [self makeTransportButtonWithImage:[self stockImage:@"btn-prev256" fallbackSymbol:@"backward.fill"]
                                            accessibilityLabel:@"Previous"
@@ -192,13 +200,36 @@ NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width) {
     [super layout];
 
     const CGFloat width = NSWidth(self.bounds);
-    const CGFloat rowY = floor((NSHeight(self.bounds) - kRowHeight) / 2.0);
+    const CGFloat height = NSHeight(self.bounds);
+
+    // A taller bar gets larger buttons, as long as the full format info still fits next to
+    // them. The text grows too if there is room left beside the largest buttons, so making
+    // the bar taller never cuts off format info that was visible before.
+    const CGFloat sideWidth = width / 2.0 - kPadding * 3.0 - kVolumeWidth;
+    const CGFloat maxScale = MAX(1.0, MIN(kMiniPlaybackControlsMaxBarHeight / kMiniPlaybackControlsBarHeight,
+                                          (sideWidth - kFullInfoWidth) / (kTransportWidth / 2.0)));
+    const CGFloat maxTextScale = (sideWidth - kTransportWidth / 2.0 * maxScale) / kFullInfoWidth;
+    const CGFloat scale = MAX(1.0, MIN(height / kMiniPlaybackControlsBarHeight, maxScale));
+    const CGFloat textScale = MAX(1.0, MIN(scale, maxTextScale));
+    [self applyFontScale:textScale];
+
+    const CGFloat buttonSize     = floor(kButtonSize * scale);
+    const CGFloat buttonGap      = floor(kPadding * scale);
+    const CGFloat transportWidth = buttonSize * 3.0 + buttonGap * 2.0;
+    const CGFloat lineHeight     = round(kLineHeight * textScale);
+    const CGFloat captionHeight  = round(kVolumeCaption * textScale);
+
+    // Each block is centered vertically on its own.
+    const CGFloat buttonY = floor((height - buttonSize) / 2.0);
+    const CGFloat textY   = floor((height - lineHeight * 2.0) / 2.0);
+    const CGFloat singleY = floor((height - lineHeight) / 2.0);
+    const CGFloat volumeY = floor((height - captionHeight - kSliderHeight) / 2.0);
 
     // Transport buttons: play/pause sits at the panel's center, as in stock. When the
     // volume block needs the room, they slide left; if even that is not enough, the
     // volume block goes away. The buttons themselves are never dropped.
-    CGFloat transportX = floor((width - kTransportWidth) / 2.0);
-    const CGFloat maxTransportX = width - kPadding - kVolumeWidth - kPadding - kTransportWidth;
+    CGFloat transportX = floor((width - transportWidth) / 2.0);
+    const CGFloat maxTransportX = width - kPadding - kVolumeWidth - kPadding - transportWidth;
     const BOOL showVolume = (maxTransportX >= kPadding);
     if (showVolume) transportX = MIN(transportX, maxTransportX);
     transportX = MAX(0.0, transportX);
@@ -206,39 +237,50 @@ NSRect labelFrame(CGFloat x, CGFloat y, CGFloat width) {
     CGFloat bx = transportX;
     for (NSButton *button in @[self.previousButton, self.playPauseButton, self.nextButton]) {
         const CGFloat nudge =
-            (button == self.playPauseButton && !self.showsPauseGlyph) ? kPlayGlyphNudge : 0.0;
-        button.frame = NSMakeRect(bx + nudge, rowY, kButtonSize, kButtonSize);
-        bx += kButtonSize + kPadding;
+            (button == self.playPauseButton && !self.showsPauseGlyph) ? round(kPlayGlyphNudge * scale) : 0.0;
+        button.frame = NSMakeRect(bx + nudge, buttonY, buttonSize, buttonSize);
+        bx += buttonSize + buttonGap;
     }
 
     // Now playing: artist over title, from the left edge up to the buttons.
     const CGFloat textWidth = MAX(0.0, transportX - kPadding * 2.0);
     const BOOL showText = (textWidth >= kMinTextWidth);
-    self.artistLabel.frame = labelFrame(kPadding, rowY + kLineHeight, textWidth);
-    self.titleLabel.frame  = labelFrame(kPadding, rowY, textWidth);
-    self.idleLabel.frame   = labelFrame(kPadding, rowY + (kRowHeight - kLineHeight) / 2.0, textWidth);
+    self.artistLabel.frame = labelFrame(kPadding, textY + lineHeight, textWidth, lineHeight);
+    self.titleLabel.frame  = labelFrame(kPadding, textY, textWidth, lineHeight);
+    self.idleLabel.frame   = labelFrame(kPadding, singleY, textWidth, lineHeight);
     self.artistLabel.hidden = !showText || self.idle;
     self.titleLabel.hidden  = !showText || self.idle;
     self.idleLabel.hidden   = !showText || !self.idle;
 
     // Volume block at the right edge: slider with its caption underneath.
     const CGFloat volumeX = width - kPadding - kVolumeWidth;
-    self.volumeLabel.frame  = NSMakeRect(volumeX, rowY, kVolumeWidth, kVolumeCaption);
-    self.volumeSlider.frame = NSMakeRect(volumeX, rowY + kVolumeCaption,
-                                         kVolumeWidth, kRowHeight - kVolumeCaption);
+    self.volumeLabel.frame  = NSMakeRect(volumeX, volumeY, kVolumeWidth, captionHeight);
+    self.volumeSlider.frame = NSMakeRect(volumeX, volumeY + captionHeight, kVolumeWidth, kSliderHeight);
     self.volumeLabel.hidden  = !showVolume;
     self.volumeSlider.hidden = !showVolume;
 
     // Format info: codec over details, centered between the buttons and the volume block.
-    const CGFloat infoX = transportX + kTransportWidth + kPadding;
+    const CGFloat infoX = transportX + transportWidth + kPadding;
     const CGFloat infoWidth = MAX(0.0, volumeX - kPadding - infoX);
     const BOOL showInfo = showVolume && infoWidth >= kMinInfo;
     const BOOL twoLines = self.codecLabel.stringValue.length > 0;
-    self.codecLabel.frame = labelFrame(infoX, rowY + kLineHeight, infoWidth);
-    self.infoLabel.frame  = labelFrame(infoX, twoLines ? rowY : rowY + (kRowHeight - kLineHeight) / 2.0,
-                                       infoWidth);
+    self.codecLabel.frame = labelFrame(infoX, textY + lineHeight, infoWidth, lineHeight);
+    self.infoLabel.frame  = labelFrame(infoX, twoLines ? textY : singleY, infoWidth, lineHeight);
     self.codecLabel.hidden = !showInfo || !twoLines;
     self.infoLabel.hidden  = !showInfo;
+}
+
+/// Resizes the label fonts, only when the scale has actually changed.
+- (void)applyFontScale:(CGFloat)scale {
+    if (scale == self.fontScale) return;
+    self.fontScale = scale;
+
+    NSFont *textFont = [NSFont systemFontOfSize:kFontSize * scale];
+    for (NSTextField *label in @[self.artistLabel, self.titleLabel, self.idleLabel,
+                                 self.codecLabel, self.infoLabel]) {
+        label.font = textFont;
+    }
+    self.volumeLabel.font = [NSFont systemFontOfSize:kCaptionSize * scale];
 }
 
 #pragma mark - Public updates

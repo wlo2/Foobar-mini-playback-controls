@@ -11,7 +11,8 @@ seekbar somewhere else, and is intended to be used with an external seekbar comp
 - Same fonts, spacing and button images as the default bar
 - Play/pause always in the center, whatever the length of the title
 - Format info in two lines: the codec on top; bitrate, sample rate and channels below
-- Fixed height of 48 pt, so the playlist gets the rest of the space
+- [Adjustable height](#changing-the-height): drag the divider, or set it in the layout. It
+  starts at 48 pt, like the default bar
 - In narrow panels the text shortens first; the buttons always stay
 
 ![The mini playback controls bar: artist and title, transport buttons, format info and volume](docs/images/controls-bar.jpg)
@@ -89,6 +90,19 @@ The indentation matters: each extra space puts an element inside the splitter ab
 Without it, leave that line out.
 
 To remove the mini bar, change the line back to `playback-controls`.
+
+## Changing the height
+
+Drag the divider above the bar. The height can be anything from 36 to 96 pt; it is remembered,
+and doesn't change when you resize the window. In a taller bar the buttons get larger, as long
+as the format info still fits next to them, and in wide panels the text grows too.
+
+To set an exact height, put it in the layout. The bar then stays at that height and can't be
+dragged:
+
+```
+mini-playback-controls height=60
+```
 
 ## Customizing the text
 

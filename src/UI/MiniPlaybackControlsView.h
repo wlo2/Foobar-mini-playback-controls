@@ -10,6 +10,9 @@
 //  Layout (left to right):
 //    [artist / title stack]  [prev][play-pause][next]  [codec / details stack]  [volume slider + label]
 //
+//  In a taller bar the buttons grow, and the text too where the panel is wide enough.
+//  Below the default height only the padding shrinks, so the text stays readable.
+//
 //  Deliberately omitted vs. the stock element: album art, seekbar, elapsed/remaining time.
 //
 
@@ -17,8 +20,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Natural height of the bar. The controller pins the panel to it.
+/// Default height of the bar, same as stock, and the range it can be resized to.
 extern const CGFloat kMiniPlaybackControlsBarHeight;
+extern const CGFloat kMiniPlaybackControlsMinBarHeight;
+extern const CGFloat kMiniPlaybackControlsMaxBarHeight;
 
 @class MiniPlaybackControlsView;
 
