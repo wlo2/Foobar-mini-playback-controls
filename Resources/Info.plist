@@ -18,10 +18,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright (c) 2026 wlo2. GPL-3.0.</string>
-	<key>NSPrincipalClass</key>
-	<string></string>
 	<key>NSAccessibilityRole</key>
 	<string>AXGroup</string>
 </dict>

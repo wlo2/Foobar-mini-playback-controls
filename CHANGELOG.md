@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Building from source no longer needs Ruby or an Xcode project: `Scripts/build.sh` calls the
+  compiler directly. The component file is also about a quarter of its previous size.
+- `Scripts/build.sh --debug` works again
+
 ## 0.9.2 - 2026-12-28
 
 - The height is now adjustable: drag the divider next to the bar (36 to 96 pt, remembered), or

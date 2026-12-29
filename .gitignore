@@ -1,7 +1,6 @@
 # Build output
 build/
 dist/
-*.xcodeproj/
 
 # foobar2000 SDK (download separately)
 SDK-*

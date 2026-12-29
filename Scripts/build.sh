@@ -9,7 +9,6 @@
 #   --debug       Build Debug configuration (default: Release)
 #   --release     Build Release configuration
 #   --clean       Clean before building
-#   --regenerate  Regenerate Xcode project before building
 #   --install     Install to foobar2000 after building
 #   --help        Show this help message
 
@@ -24,7 +23,7 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 show_help() {
-    head -16 "$0" | tail -12
+    head -13 "$0" | tail -9
     exit 0
 }
 
@@ -36,7 +35,6 @@ fi
 # Build options
 BUILD_OPTS=""
 [ "$CLEAN_FIRST" = true ] && BUILD_OPTS="$BUILD_OPTS --clean"
-[ "$REGENERATE" = true ] && BUILD_OPTS="$BUILD_OPTS --regenerate"
 
 # Run build
 if do_build $BUILD_OPTS; then
